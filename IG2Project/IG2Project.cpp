@@ -1,4 +1,4 @@
-﻿#include "IG2Project.h"
+#include "IG2Project.h"
 #include "Maze.h"
 #include "Bomb.h"
 #include <OgreTrays.h>
@@ -264,6 +264,14 @@ void IG2Project::setupScene(void) {
     mHero = new Hero(Vector3(0,0,0), mSM->getRootSceneNode()->createChildSceneNode(), mSM, "Sinbad.mesh", 10.0f);
     mHero->setScale(Vector3(10,10,10));
 
+    // Esfera con shader 12.c
+    mIntroSphereNode = mSM->getRootSceneNode()->createChildSceneNode("introLambertSphereNode");
+    mIntroSphereEntity = mSM->createEntity("sphere.mesh");
+    mIntroSphereEntity->setMaterialName("sphereLambert");
+    mIntroSphereNode->attachObject(mIntroSphereEntity);
+    mIntroSphereNode->setPosition(Vector3(0, 0, -60)); // La camara esta en Z positivo.
+    mIntroSphereNode->setScale(Vector3(0.55f, 0.55f, 0.55f));
+
     //mBomb = new Bomb(Vector3(0,0,0), mSM->getRootSceneNode()->createChildSceneNode(),mSM);
 
 
@@ -276,7 +284,7 @@ void IG2Project::setupScene(void) {
 
     // Node with the light attached
     Ogre::SceneNode* nodeDir = mSM->getRootSceneNode()->createChildSceneNode();
-    nodeDir->setDirection(Ogre::Vector3(0, -1, -1));
+    nodeDir->setDirection(Ogre::Vector3(0, -1, 0.2));
     nodeDir->attachObject(directionalLight1);
 
     //Light* luz = mSM->createLight("Luz_inicio");
@@ -338,6 +346,20 @@ void IG2Project::setup_game_scene()
 {
     mSM->destroyEntity(static_cast<Ogre::Entity*>(floorNode->getAttachedObject(0)));
     mSM->destroySceneNode(floorNode);
+    floorNode = nullptr;
+
+    // La esfera Lambert pertenece solo a la intro; la retiramos al comenzar el juego.
+    if (mIntroSphereNode != nullptr)
+    {
+        if (mIntroSphereEntity != nullptr)
+        {
+            mIntroSphereNode->detachObject(mIntroSphereEntity);
+            mSM->destroyEntity(mIntroSphereEntity);
+            mIntroSphereEntity = nullptr;
+        }
+        mSM->destroySceneNode(mIntroSphereNode);
+        mIntroSphereNode = nullptr;
+    }
 
     mCamNode->setPosition(0, 1000, 200);
     mCamNode->lookAt(Ogre::Vector3(0, 1, -1.5), Ogre::Node::TS_WORLD);

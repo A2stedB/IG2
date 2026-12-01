@@ -1,4 +1,4 @@
-﻿#ifndef __IG2PROJECT_H__
+#ifndef __IG2PROJECT_H__
 #define __IG2PROJECT_H__
 
 #include <OgreApplicationContext.h>
@@ -69,6 +69,9 @@ protected:
     deque<Bomb*> activatedBombs;
 
     Ogre::SceneNode* floorNode = nullptr;
+    // Esfera independiente de la introduccion para el shader de Lambert.
+    Ogre::SceneNode* mIntroSphereNode = nullptr;
+    Ogre::Entity* mIntroSphereEntity = nullptr;
     bool shaderFloor = true;
     bool shaderSky = true;
 
