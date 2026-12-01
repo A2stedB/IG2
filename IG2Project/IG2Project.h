@@ -69,8 +69,10 @@ protected:
     deque<Bomb*> activatedBombs;
 
     Ogre::SceneNode* floorNode = nullptr;
+    bool shaderFloor = true;
+    bool shaderSky = true;
 
-    OgreBites::TextBox* mTextbox;
+    OgreBites::TextBox* mTextbox = nullptr;
     Ogre::SceneNode* mHeroLightNode = nullptr;
 
 

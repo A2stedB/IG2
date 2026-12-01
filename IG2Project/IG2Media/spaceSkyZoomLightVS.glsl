@@ -1,11 +1,18 @@
+#version 330 core
 
-in vec2 uv0; // Coordenada de textura 0
-in float sintime;
-out vec2 vUv0; // Coordenadas de textura 0
+in vec4 vertex;
+in vec2 uv0;
+
+uniform mat4 modelViewProjMat;
+uniform float sintime;
+
+out vec2 vUv0;
+out vec2 vUvZoom;
 
 void main()
 {
+    float zoom = 0.75 + 0.25 * sintime;
     vUv0 = uv0;
-    vUv0.s = (uv0.s - 0.5) * (sinetime) + 0.5;
-    vUv0.t = (uv0.t - 0.5) * (sinetime) + 0.5;
+    vUvZoom = (uv0 - 0.5) * zoom + 0.5;
+    gl_Position = modelViewProjMat * vertex;
 }

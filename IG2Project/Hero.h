@@ -20,7 +20,7 @@ public:
 	}
 	void loseLife();
 
-	void update(float dt);
+	void update(float dt, bool moving);
 
 	void ani_update(float dt);
 

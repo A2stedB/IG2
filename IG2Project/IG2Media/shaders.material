@@ -1,8 +1,10 @@
+// 12.a Cielo con zoom e iluminacion
 vertex_program spaceSkyZoomLight glsl
 {
     source spaceSkyZoomLightVS.glsl
     default_params
     {
+        param_named_auto modelViewProjMat worldviewproj_matrix
         param_named_auto sintime sintime_0_2pi 5
     }
 }
@@ -10,4 +12,132 @@ vertex_program spaceSkyZoomLight glsl
 fragment_program spaceSkyZoomLightFS glsl
 {
     source spaceSkyZoomLightFS.glsl
+    default_params
+    {
+        param_named lightMap int 0
+        param_named spaceSky int 1
+        param_named_auto luz sintime_0_2pi 5
+    }
+}
+
+material spaceskyZoom
+{
+    technique
+    {
+        pass
+        {
+            lighting off
+            depth_write off
+
+            vertex_program_ref spaceSkyZoomLight
+            {}
+            fragment_program_ref spaceSkyZoomLightFS
+            {}
+
+            texture_unit
+            {
+                texture lightMap.jpg
+                tex_address_mode clamp
+            }
+            texture_unit
+            {
+                texture spaceSky2.png
+                tex_address_mode clamp
+            }
+        }
+    }
+}
+
+// 12.b Ondulacion del suelo
+vertex_program wobbleVS glsl
+{
+    source wobbleVS.glsl
+    default_params
+    {
+        param_named_auto modelViewProjMat worldviewproj_matrix
+        param_named_auto time time 1
+        param_named amp float 2.0
+        param_named freq float 2.5
+    }
+}
+
+fragment_program wobbleFS glsl
+{
+    source wobbleFS.glsl
+    default_params
+    {
+        param_named lava int 0
+    }
+}
+
+material wobbleFloor
+{
+    technique
+    {
+        pass
+        {
+            lighting off
+            cull_hardware none
+            cull_software none
+
+            vertex_program_ref wobbleVS
+            {}
+            fragment_program_ref wobbleFS
+            {}
+
+            texture_unit
+            {
+                texture lava.jpg
+            }
+        }
+    }
+}
+
+// 12.c Esfera hueca con iluminacion de Lambert
+vertex_program sphereLambertFragmentVS glsl
+{
+    source sphereLambertFragmentVS.glsl
+    default_params
+    {
+        param_named_auto modelViewProjMat worldviewproj_matrix
+        param_named_auto normalMatrix normal_matrix
+    }
+}
+
+fragment_program sphereLambertFragmentFS glsl
+{
+    source sphereLambertFragmentFS.glsl
+    default_params
+    {
+        param_named lava int 0
+        param_named blackRock int 1
+        param_named_auto Flipping render_target_flipping
+        param_named_auto lightDir light_direction_view_space 0
+    }
+}
+
+material sphereLambert
+{
+    technique
+    {
+        pass
+        {
+            cull_hardware none
+            cull_software none
+
+            vertex_program_ref sphereLambertFragmentVS
+            {}
+            fragment_program_ref sphereLambertFragmentFS
+            {}
+
+            texture_unit
+            {
+                texture lava.jpg
+            }
+            texture_unit
+            {
+                texture blackRock.jpg
+            }
+        }
+    }
 }

@@ -36,10 +36,13 @@ void IG2Project::frameRendered(const Ogre::FrameEvent& evt)
     if (collisionCooldown > 0.0f)
         collisionCooldown -= dt;
 
-    if (mHero != nullptr) mHero->update(dt);
+    Vector3 heroPosition = mHero->getPosition();
 
     if (mMaze != nullptr)
         mMaze->update(dt, mHero, villanoAlive ? mVillano : nullptr);
+
+    // Animamos a Sinbad si se ha movido por el laberinto
+    mHero->update(dt, heroPosition != mHero->getPosition());
 
     if (villanoAlive && mVillano != nullptr)
         mVillano->update(dt);
@@ -65,7 +68,7 @@ void IG2Project::frameRendered(const Ogre::FrameEvent& evt)
                 mVillano->setVisible(false);
             }
 
-            if (result.heroHit && mHero != nullptr && collisionCooldown <= 0.0f)
+            if (result.heroHit && mHero != nullptr)
             {
                 mHero->loseLife();
                 if (mHero->getLives() <= 0)
@@ -139,6 +142,24 @@ bool IG2Project::keyPressed(const OgreBites::KeyboardEvent& evt)
     if (evt.keysym.sym == SDLK_ESCAPE)
     {
         getRoot()->queueEndRendering();
+        return true;
+    }
+
+    // Cambiar entre los efectos del apartado 11 y los shaders
+    if (evt.keysym.sym == SDLK_t)
+    {
+        if (!in_game)
+        {
+            shaderFloor = !shaderFloor;
+            Ogre::Entity* floor = static_cast<Ogre::Entity*>(floorNode->getAttachedObject(0));
+            floor->setMaterialName(shaderFloor ? "wobbleFloor" : "lavaFloor");
+        }
+        else
+        {
+            shaderSky = !shaderSky;
+            Ogre::Entity* sky = static_cast<Ogre::Entity*>(mSM->getSkyNode()->getAttachedObject(0));
+            sky->setMaterialName(shaderSky ? "spaceskyZoom" : "spaceskyBackground");
+        }
         return true;
     }
 
@@ -273,7 +294,7 @@ void IG2Project::setupScene(void) {
         ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME, /*El grupo que pertenece este "recurso"*/
         Plane(Vector3::UNIT_Y, 0), /*El plano y su normal*/
         300, 150, /*Ancho y alto*/
-        50, 50, /*El numero de segmentos en x e y */
+        200, 120, /*El numero de segmentos en x e y (para la onda) */
         true, /*Habilitar la normal normal*/
         1, /*wtf el numero de las coordenadas de textura*/
         1, 1, /*Los tiles en el que se divide la malla en x e y*/
@@ -281,7 +302,7 @@ void IG2Project::setupScene(void) {
 
     Ogre::Entity* backgroundEntity = mSM->createEntity(floor_mesh);
     floorNode->attachObject(backgroundEntity);
-    backgroundEntity->setMaterialName("lavaFloor");
+    backgroundEntity->setMaterialName("wobbleFloor");
     floorNode->translate(Vector3(0, -50, 0));
     //if (heroLightType == Ogre::Light::LT_DIRECTIONAL) {
 
@@ -315,31 +336,26 @@ void IG2Project::setupScene(void) {
 
 void IG2Project::setup_game_scene()
 {
+    mSM->destroyEntity(static_cast<Ogre::Entity*>(floorNode->getAttachedObject(0)));
     mSM->destroySceneNode(floorNode);
 
     mCamNode->setPosition(0, 1000, 200);
     mCamNode->lookAt(Ogre::Vector3(0, 1, -1.5), Ogre::Node::TS_WORLD);
 
-    for (auto it = Ogre::MaterialManager::getSingleton().getResourceIterator().begin(); it != Ogre::MaterialManager::getSingleton().getResourceIterator().end();++it) {
-        std::cout << it->second->getName() << std::endl << it->second->getGroup() << std::endl;
-    };
-
+    // El cielo se crea al empezar el juego, no en la intro
     Ogre::Plane plane;
     plane.d = 1000;
-    //plane.normal = Ogre::Vector3::UNIT_Z;
-    plane.normal = Ogre::Vector3(0, 0.5, 1);
+    plane.normal = Ogre::Vector3::UNIT_Y;
 
-    mSM->setSkyPlane(true, plane, "spaceskyBackground", 1500, 50, true, 1.5, 50, 50);
-
-    bool skyplane_enabled = mSM->isSkyPlaneEnabled();
+    mSM->setSkyPlane(true, plane, "spaceskyZoom", 25, 1, true, 0, 1, 1);
 
     mMaze = new Maze(Vector3{0,0,0},mSM->getRootSceneNode()->createChildSceneNode(),mSM,"cube.mesh"/*posicion,scenenode,scenemanager,la malla*/);
     mMaze->createMaze("map.txt");
 
     //mHero = new Hero(mMaze->getHeroStartPosition(), mSM->getRootSceneNode()->createChildSceneNode(), mSM, "Sinbad.mesh",10.0f);
+    mHero->setup_ingame();
     mHero->setPosition(mMaze->getHeroStartPosition());
     mHero->setScale(Vector3(1, 1, 1));
-    mHero->setup_ingame();
     mVillano = new Villano(mMaze->getVillanoStartPosition(), mSM->getRootSceneNode()->createChildSceneNode(), mSM, 10.0f);
     villanoAlive = true;
 
@@ -356,7 +372,7 @@ void IG2Project::setup_game_scene()
     if (heroLightType == Ogre::Light::LT_DIRECTIONAL) {
         mHeroLightNode = mSM->getRootSceneNode()->createChildSceneNode("node_luz");
         mHeroLightNode->attachObject(luz);
-        mHeroLightNode->setDirection(Vector3(-1, -1, -1));
+        mHeroLightNode->setDirection(Vector3(0, -1, 0.2));
     }
     else {
         mHeroLightNode = mHero->createChildSceneNode();

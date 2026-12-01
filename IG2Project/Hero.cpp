@@ -74,20 +74,25 @@ void Hero::loseLife()
 		lives--;
 }
 
-void Hero::update(float dt)
+void Hero::update(float dt, bool moving)
 {
-	//ani_update(dt);
+	runBaseAnimationState->setEnabled(moving);
+	runTopAnimationState->setEnabled(moving);
+
+	if (moving)
+	{
+		runBaseAnimationState->addTime(dt);
+		runTopAnimationState->addTime(dt);
+	}
 }
 
 void Hero::ani_update(float dt)
 {
 	ani_elapsed_time += dt;
 
-	std::cout << ani_elapsed_time << std::endl;
 
 	if (is_dancing) 
 	{
-		std::cout << "Dancing" << std::endl;
 		danceAnimationState->addTime(dt);
 
 		if (ani_elapsed_time >= 4) 
@@ -114,7 +119,6 @@ void Hero::ani_update(float dt)
 		runTopAnimationState->addTime(dt);
 		translateAnimation.state->addTime(dt);
 
-		std::cout << "Moving" << std::endl;
 
 		if (ani_elapsed_time >= 10.5 && !has_sword)
 		{
@@ -144,7 +148,6 @@ void Hero::ani_update(float dt)
 			sword_r->setVisible(false);
 
 			danceAnimationState->setEnabled(true);
-			std::cout << "Reseting" << std::endl;
 		}
 	}
 }
@@ -163,6 +166,8 @@ void Hero::setup_ingame()
 	translateAnimation.state->setEnabled(false);
 	translateAnimation.state->setTimePosition(0);
 
+	// Quitamos la rotacion de la intro
+	mNode->setOrientation(Quaternion::IDENTITY);
 	entity->detachAllObjectsFromBone();
 	sword_l->setVisible(false);
 	sword_r->setVisible(false);

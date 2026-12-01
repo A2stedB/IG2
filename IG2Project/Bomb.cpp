@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <string>
 #include <OgreParticleSystem.h>
+#include <OgreParticleEmitter.h>
 
 Bomb::Bomb(Vector3 initPos, SceneNode* node, SceneManager* sceneMng ) :
 	IG2Object(initPos,node,sceneMng)
@@ -15,13 +16,13 @@ Bomb::Bomb(Vector3 initPos, SceneNode* node, SceneManager* sceneMng ) :
 	particleSystemNode = mecha->createChildSceneNode();
 
 	Ogre::Entity* entity = sceneMng->createEntity("sphere.mesh");
-	entity->setMaterialName("bombCuerpo");
+	entity->setMaterialName("sphereLambert");
 	cuerpo->attachObject(entity);
 	entity = sceneMng->createEntity("column.mesh");
 	mecha->attachObject(entity);
 	entity->setMaterialName("bombMecha");
 
-	cuerpo->setScale(0.07,0.07,0.07);
+	cuerpo->setScale(MAX_SCALE,MAX_SCALE,MAX_SCALE);
 	mecha->translate(Vector3(0,10,0));
 	mecha->setScale(0.02, 0.02, 0.02);
 
@@ -33,9 +34,10 @@ Bomb::Bomb(Vector3 initPos, SceneNode* node, SceneManager* sceneMng ) :
 	cuerpoAnimation.addKeyframe(1,cuerpo->getPosition(),cuerpo->getOrientation(), Vector3(MIN_SCALE, MIN_SCALE, MIN_SCALE));
 	cuerpoAnimation.addKeyframe(2,cuerpo->getPosition(),cuerpo->getOrientation(), Vector3(MAX_SCALE, MAX_SCALE, MAX_SCALE));
 	cuerpoAnimation.addKeyframe(3,cuerpo->getPosition(),cuerpo->getOrientation(), Vector3(MIN_SCALE, MIN_SCALE, MIN_SCALE));
-	cuerpoAnimation.addKeyframe(EXPLOSTION_TIME, cuerpo->getPosition(), cuerpo->getOrientation(), Vector3(MAX_SCALE + 0.01, MAX_SCALE + 0.01, MAX_SCALE + 0.01));
+	cuerpoAnimation.addKeyframe(EXPLOSTION_TIME, cuerpo->getPosition(), cuerpo->getOrientation(), Vector3(MAX_SCALE, MAX_SCALE, MAX_SCALE));
 
 	//cuerpoAnimation.state->setTimePosition(0);
+	cuerpoAnimation.state->setLoop(false);
 	cuerpoAnimation.state->setEnabled(false);
 
 	//particleSystem = sceneMng->createParticleSystem("sistema_mecha","smokeParticle");
@@ -52,6 +54,7 @@ Bomb::Bomb(Vector3 initPos, SceneNode* node, SceneManager* sceneMng ) :
 	mechaAnimation.addKeyframe(EXPLOSTION_TIME,Vector3(0,0,0), particleSystemNode->getOrientation(), particleSystemNode->getScale());
 	//toggle();
 
+	mechaAnimation.state->setLoop(false);
 	mechaAnimation.state->setEnabled(false);
 
 	this->setVisible(false);
@@ -73,9 +76,11 @@ void Bomb::activate(const Vector3& position)
     cuerpoAnimation.state->setEnabled(true);
     mechaAnimation.state->setEnabled(true);
 
+    particleSystem->setEmitting(false);
     particleSystem->clear();
-    particleSystem->setEmitting(true);
+    particleSystem->getEmitter(0)->setEnabled(true);
     this->setVisible(true);
+    particleSystem->setEmitting(true);
 }
 
 void Bomb::update(float dt)

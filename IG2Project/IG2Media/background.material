@@ -6,10 +6,12 @@ material spaceskyBackground
 		{  
 			texture_unit
 			{
-				texture spaceSky2.png
+				texture spacesky.jpg
+				scroll_anim 0.02 0.01
 			}
 
 			lighting off
+			depth_write off
 		}
     }
 }

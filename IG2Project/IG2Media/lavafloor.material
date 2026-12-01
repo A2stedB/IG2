@@ -14,7 +14,7 @@ material lavaFloor
             {
                 texture alphaMask.png
                 colour_op alpha_blend
-                scroll_anim 0.1 0.0
+                scroll_anim -0.05 0.02
             }
         }
     }
