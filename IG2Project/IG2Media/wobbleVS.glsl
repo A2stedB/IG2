@@ -14,7 +14,7 @@ out vec2 vUv0;
 void main()
 {
     // Desplazamos el vertice a lo largo de su normal
-    float offset = amp * sin(freq * time + dot(vertex.xyz, vec3(2.0, 1.7, 2.3)));
+    float offset = amp * sin(freq * time + dot(vertex.xyz, normalize(vec3(2.0, 1.7, 2.3))));
     vec3 pos = vertex.xyz + normalize(normal) * offset;
     vUv0 = uv0;
     gl_Position = modelViewProjMat * vec4(pos, 1.0);
