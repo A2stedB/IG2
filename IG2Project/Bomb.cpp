@@ -15,7 +15,7 @@ Bomb::Bomb(Vector3 initPos, SceneNode* node, SceneManager* sceneMng ) :
 	mecha = node->createChildSceneNode();
 	particleSystemNode = mecha->createChildSceneNode();
 
-	Ogre::Entity* entity = sceneMng->createEntity("sphere.mesh");
+	Ogre::Entity* entity = sceneMng->createEntity("uv_sphere.mesh");
 	entity->setMaterialName("sphereLambert");
 	cuerpo->attachObject(entity);
 	entity = sceneMng->createEntity("column.mesh");

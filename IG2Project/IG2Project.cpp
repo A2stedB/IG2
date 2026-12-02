@@ -266,7 +266,7 @@ void IG2Project::setupScene(void) {
 
     // Esfera con shader 12.c
     mIntroSphereNode = mSM->getRootSceneNode()->createChildSceneNode("introLambertSphereNode");
-    mIntroSphereEntity = mSM->createEntity("sphere.mesh");
+    mIntroSphereEntity = mSM->createEntity("uv_sphere.mesh");
     mIntroSphereEntity->setMaterialName("sphereLambert");
     mIntroSphereNode->attachObject(mIntroSphereEntity);
     mIntroSphereNode->setPosition(Vector3(0, 0, -60)); // La camara esta en Z positivo.
